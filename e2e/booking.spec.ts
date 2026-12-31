@@ -1,0 +1,42 @@
+import {expect,test} from '@playwright/test';
+test('student signs in, creates a loan, and sees it in the dashboard; conflict rolls back',async({page})=>{
+ const unauthenticated=await page.request.get('/api/bookings/mine');
+ expect(unauthenticated.status()).toBe(401);
+ await page.goto('/dashboard');
+ await expect(page).toHaveURL(/\/login/);
+ await page.getByLabel('Username').fill('student1');
+ await page.getByLabel('Password').fill('pass1234');
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Welcome, Student One'})).toBeVisible({timeout:30000});
+ await expect(page.getByText('No loans yet')).toBeVisible();
+ await page.getByLabel('Equipment',{exact:true}).selectOption('eq-101');
+ await page.getByLabel('Quantity').fill('1');
+ await page.route('**/api/bookings', async route=>{await new Promise(resolve=>setTimeout(resolve,800));await route.continue();});
+ await page.getByRole('button',{name:'Request equipment loan'}).click();
+ await expect(page.getByText('Submitting loan…')).toBeVisible();
+ await expect(page.getByText('Loan request created successfully.')).toBeVisible();
+ await expect(page.getByRole('row').filter({hasText:'Digital Oscilloscope'})).toContainText('pending');
+ await page.screenshot({path:'evidence/dashboard.png',fullPage:true});
+ // A request exceeding the available units should be rolled back with the API message.
+ await page.getByLabel('Quantity').fill('999');
+ await page.getByRole('button',{name:'Request equipment loan'}).click();
+ await expect(page.getByRole('alert').filter({hasText:'Not enough units left'})).toBeVisible();
+ await expect(page.getByRole('row').filter({hasText:'Digital Oscilloscope'})).toHaveCount(1);
+ await expect(page.getByText('Mahnoor Irfan')).toBeVisible();
+ await page.screenshot({path:'evidence/conflict.png',fullPage:true});
+ // Direct student access to staff is denied and the server API has its own role guard.
+ const forbidden=await page.evaluate(async()=> (await fetch('/api/staff/bookings')).status);
+ expect(forbidden).toBe(403);
+ await page.goto(new URL('/staff',page.url()).href);
+ await expect(page.getByText('Staff access is required for that page.')).toBeVisible();
+ await page.getByRole('button',{name:'Sign out'}).click();
+ await expect(page.getByRole('heading',{name:/The right equipment/})).toBeVisible({timeout:30000});
+ await page.goto('/login?callbackUrl=/staff');
+ await page.getByLabel('Username').fill('staff1');
+ await page.getByLabel('Password').fill('pass1234');
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Manage equipment loans'})).toBeVisible({timeout:30000});
+ await page.getByRole('button',{name:/Digital Oscilloscope/}).click();
+ await page.getByRole('button',{name:'Update status'}).click();
+ await expect(page.getByText('Loan status updated.')).toBeVisible();
+});

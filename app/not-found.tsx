@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <section className="shell py-16"><div className="panel mx-auto max-w-lg p-10 text-center"><p className="eyebrow">Error 404</p><h1 className="mt-3 text-3xl font-bold">Equipment or page not found</h1><p className="muted mt-4">The item may no longer exist, or the link may be incorrect.</p><Link href="/resources" className="btn mt-6">Browse equipment</Link></div></section>}

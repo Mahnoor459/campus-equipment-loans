@@ -1,0 +1,23 @@
+'use client';
+import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
+import type {Booking,Resource} from '@/lib/types';
+import BookingForm from './BookingForm';
+export class ClientApiError extends Error{constructor(public status:number,message:string){super(message);}}
+async function request<T>(url:string,init?:RequestInit):Promise<T>{const response=await fetch(url,{...init,headers:{'Content-Type':'application/json'}});const data=await response.json();if(!response.ok)throw new ClientApiError(response.status,data.message??'Request failed.');return data;}
+const styles:Record<string,string>={pending:'bg-amber-100 text-amber-800',approved:'bg-emerald-100 text-emerald-800',rejected:'bg-red-100 text-red-800',returned:'bg-slate-100 text-slate-700'};
+export default function Dashboard({resources,initialResourceId,studentId}:{resources:Resource[];initialResourceId?:string;studentId:string}){
+ const queryClient=useQueryClient();const key=['bookings',studentId];
+ const bookings=useQuery({queryKey:key,queryFn:async()=>(await request<{data:Booking[]}>('/api/bookings/mine')).data});
+ const create=useMutation({
+  mutationFn:(input:{resourceId:string;quantity:number})=>request<{data:Booking}>('/api/bookings',{method:'POST',body:JSON.stringify(input)}),
+  onMutate:async input=>{await queryClient.cancelQueries({queryKey:key});const previous=queryClient.getQueryData<Booking[]>(key);const optimisticId='optimistic-'+crypto.randomUUID();const resource=resources.find(r=>r.id===input.resourceId);queryClient.setQueryData<Booking[]>(key,old=>[{id:optimisticId,...input,resource,status:'pending',createdAt:new Date().toISOString(),optimistic:true},...(old??[])]);return {previous,optimisticId};},
+  onError:(_error,_input,context)=>{if(context)queryClient.setQueryData(key,context.previous??[]);},
+  onSuccess:(result,_input,context)=>queryClient.setQueryData<Booking[]>(key,old=>(old??[]).map(b=>b.id===context?.optimisticId?result.data:b)),
+  onSettled:()=>queryClient.invalidateQueries({queryKey:key})
+ });
+ const rows=bookings.data??[];
+ return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+ <section className="panel overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5"><div><h2 className="text-xl font-bold">My equipment loans</h2><p className="muted mt-1">{rows.length} loan{rows.length!==1?'s':''}</p></div><button className="btn-secondary" disabled={bookings.isFetching} onClick={()=>bookings.refetch()}>{bookings.isFetching?'Refreshing…':'Refresh'}</button></div>
+ {bookings.isPending?<p role="status" className="p-6 text-slate-600">Loading your bookings…</p>:bookings.isError?<div className="p-6"><p role="alert" className="alert">{bookings.error.message}</p><button className="btn mt-3" onClick={()=>bookings.refetch()}>Try again</button></div>:rows.length===0?<div className="px-5 py-14 text-center"><div aria-hidden className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-2xl text-teal-700">▤</div><h3 className="text-lg font-bold">No loans yet</h3><p className="muted mt-2">Request your first piece of equipment using the form.</p></div>:<div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th scope="col" className="px-6 py-3">Equipment</th><th scope="col" className="px-4 py-3">Units</th><th scope="col" className="px-4 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(booking=><tr key={booking.id} className={booking.optimistic?'bg-teal-50/70':''}><td className="px-6 py-4"><p className="font-bold">{booking.resource?.name??resources.find(r=>r.id===booking.resourceId)?.name??booking.resourceId}</p><p className="mt-1 text-xs text-slate-500">{booking.optimistic?'Submitting loan…':new Date(booking.createdAt).toLocaleDateString('en-GB')}</p>{!booking.optimistic&&<p className="mt-1 break-all text-[10px] text-slate-500" title={booking.id}>ID: {booking.id}</p>}</td><td className="px-4 py-4">{booking.quantity}</td><td className="px-4 py-4"><span className={`pill capitalize ${styles[booking.status]??'bg-slate-100 text-slate-700'}`}>{booking.status}</span></td></tr>)}</tbody></table></div>}
+ </section><aside className="panel p-6"><h2 className="text-xl font-bold">New loan request</h2><p className="muted mb-5 mt-2">Select equipment and the number of units you need.</p><BookingForm resources={resources} initialResourceId={initialResourceId} onSubmit={input=>create.mutate(input)} pending={create.isPending} apiError={create.error?.message} success={create.isSuccess?'Loan request created successfully.':undefined}/></aside></div>
+}

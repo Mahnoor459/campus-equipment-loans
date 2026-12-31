@@ -1,0 +1,17 @@
+$ curl -i -H "x-correlation-id: exam-fa23-bcs-044" http://localhost:3000/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-fa23-bcs-044
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Mon, 28 Dec 2026 06:23:27 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"healthy","uptime":1.264318679,"timestamp":"2026-12-28T06:23:27.138Z","dependencies":{"api":"up"}}
+
+Pino server output for this request:
+{"level":30,"time":1798439007130,"correlationId":"exam-fa23-bcs-044","method":"GET","path":"/api/health","msg":"request received"}
+{"level":30,"time":1798439007134,"correlationId":"exam-fa23-bcs-044","dependency":"API","msg":"checking API dependency"}
+{"level":30,"time":1798439007130,"correlationId":"exam-fa23-bcs-044","status":200,"path":"/api/health","msg":"middleware completed"}
+{"level":30,"time":1798439007138,"correlationId":"exam-fa23-bcs-044","status":200,"api":"up","msg":"health check completed"}

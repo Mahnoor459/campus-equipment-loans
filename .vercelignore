@@ -1,0 +1,4 @@
+backend/data/
+evidence/
+test-results/
+playwright-report/

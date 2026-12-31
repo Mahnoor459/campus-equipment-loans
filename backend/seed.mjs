@@ -1,0 +1,12 @@
+export const resources = [
+  {id:'eq-101',name:'Digital Oscilloscope',category:'Electronics',description:'Dual-channel oscilloscope for signal analysis, waveform measurement and circuit troubleshooting.',totalUnits:8,availableUnits:6,location:'Electronics Lab · E-201',icon:'wave'},
+  {id:'eq-102',name:'Arduino Starter Kit',category:'Embedded Systems',description:'Microcontroller kit with sensors, jumper wires and breadboard for prototyping IoT projects.',totalUnits:12,availableUnits:10,location:'Embedded Systems Lab · E-204',icon:'chip'},
+  {id:'eq-103',name:'Digital Multimeter',category:'Electronics',description:'Portable digital meter for measuring voltage, current and resistance safely.',totalUnits:10,availableUnits:8,location:'Electronics Lab · E-201',icon:'meter'},
+  {id:'eq-104',name:'Soldering Station',category:'Workshop',description:'Temperature-controlled soldering station for assembling and repairing circuit boards.',totalUnits:5,availableUnits:3,location:'Engineering Workshop · W-101',icon:'tool'},
+  {id:'eq-105',name:'Raspberry Pi Kit',category:'Embedded Systems',description:'Single-board computer, power adapter and accessories for Linux and edge computing labs.',totalUnits:6,availableUnits:4,location:'Embedded Systems Lab · E-204',icon:'chip'},
+  {id:'eq-106',name:'USB Logic Analyzer',category:'Electronics',description:'Eight-channel logic analyzer for debugging digital protocols and timing.',totalUnits:4,availableUnits:0,location:'Electronics Lab · E-201',icon:'wave'},
+  {id:'eq-107',name:'Bench Power Supply',category:'Electronics',description:'Adjustable regulated DC power source with current limiting for circuit experiments.',totalUnits:7,availableUnits:5,location:'Electronics Lab · E-201',icon:'meter'},
+  {id:'eq-108',name:'Digital Microscope',category:'Workshop',description:'High-resolution microscope for inspecting small components and PCB solder joints.',totalUnits:3,availableUnits:2,location:'Engineering Workshop · W-101',icon:'tool'},
+  {id:'eq-109',name:'Network Cable Tester',category:'Networking',description:'Cable tester for checking Ethernet wiring, connectivity and faults.',totalUnits:6,availableUnits:6,location:'Networking Lab · N-103',icon:'network'},
+  {id:'eq-110',name:'Wi-Fi Router Kit',category:'Networking',description:'Configurable router for networking, routing and wireless configuration exercises.',totalUnits:5,availableUnits:4,location:'Networking Lab · N-103',icon:'network'}
+];

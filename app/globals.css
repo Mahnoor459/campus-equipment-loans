@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {@apply bg-[#f4f7f6] text-ink antialiased;}
+  a,button,input,select { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600;}
+  h1,h2,h3 {@apply tracking-tight;}
+}
+@layer components {
+  .shell {@apply mx-auto w-full max-w-6xl px-5 sm:px-8;}
+  .panel {@apply rounded-2xl border border-slate-200 bg-white shadow-sm;}
+  .btn {@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50;}
+  .btn-secondary {@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-slate-50;}
+  .field {@apply min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink;}
+  .label {@apply mb-1.5 block text-sm font-semibold;}
+  .eyebrow {@apply text-xs font-bold uppercase tracking-[0.16em] text-teal-700;}
+  .muted {@apply text-sm leading-relaxed text-slate-600;}
+  .alert {@apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800;}
+  .success {@apply rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800;}
+  .page-heading {@apply mb-7 mt-1 text-3xl font-bold sm:text-4xl;}
+  .pill {@apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;}
+}

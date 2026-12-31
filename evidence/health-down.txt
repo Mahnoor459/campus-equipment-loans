@@ -1,0 +1,11 @@
+$ curl -i http://localhost:3000/api/health (API deliberately stopped)
+HTTP/1.1 503 Service Unavailable
+x-correlation-id: 0a94cab0-40e5-4088-83bd-f36e22991017
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Mon, 28 Dec 2026 06:23:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"unhealthy","uptime":8.940509923,"timestamp":"2026-12-28T06:23:34.814Z","dependencies":{"api":"down"}}

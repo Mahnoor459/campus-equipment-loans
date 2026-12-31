@@ -1,0 +1,34 @@
+import {chromium} from 'playwright';
+import {readFileSync,mkdirSync} from 'node:fs';
+const base=process.env.EVIDENCE_BASE_URL??'http://localhost:3000';
+const launch=process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--no-zygote','--disable-dev-shm-usage']}:{};
+const browser=await chromium.launch(launch);
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+mkdirSync('evidence',{recursive:true});
+async function capture(route,filename,heading){const response=await page.goto(base+route,{waitUntil:'networkidle'});if(heading)await page.getByRole('heading',{name:heading}).waitFor();await page.screenshot({path:'evidence/'+filename,fullPage:true});console.log(route,response?.status());}
+const raw=readFileSync('evidence/test-output.txt','utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').trim();
+const out=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+await page.setViewportSize({width:1440,height:1000});
+await page.setContent('<!doctype html><html><meta charset="utf-8"><style>body{margin:0;background:#101827;color:#e3edf9;font:16px/1.65 monospace;padding:30px}h1{font:600 17px system-ui;color:#9fb0c9;margin:0 0 18px;border-bottom:1px solid #334155;padding-bottom:16px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere} </style><h1>Captured npm test output · CSC337 Lab Final</h1><pre>'+out+'</pre></html>');
+await page.screenshot({path:'evidence/tests.png',fullPage:true});
+await capture('/','home.png',/The right equipment/);
+await capture('/resources','catalogue.png','Lab equipment');
+await capture('/resources/eq-101','detail.png','Digital Oscilloscope');
+await capture('/resources/unknown-id','404.png','Equipment or page not found');
+await capture('/login?callbackUrl=/staff','login.png','Welcome back');
+const api=process.env.API_BASE_URL??'http://127.0.0.1:4000';
+const student=await fetch(api+'/api/v1/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'student1',password:'pass1234'})});
+const session=await student.json();
+const created=await fetch(api+'/api/v1/bookings',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.accessToken},body:JSON.stringify({resourceId:'eq-101',quantity:1})});
+if(created.status!==201)throw new Error('Unable to seed a loan for the staff demo.');
+
+await page.getByLabel('Username').fill('staff1');
+await page.getByLabel('Password').fill('pass1234');
+await page.getByRole('button',{name:'Sign in',exact:true}).click();
+await page.getByRole('heading',{name:'Manage equipment loans'}).waitFor({timeout:30000});
+await page.getByRole('button',{name:/Digital Oscilloscope/}).click();
+await page.getByRole('button',{name:'Update status'}).click();
+await page.getByText('Loan status updated.').waitFor();
+await page.screenshot({path:'evidence/staff.png',fullPage:true});
+await capture('/api/health','health.png');
+await browser.close();
